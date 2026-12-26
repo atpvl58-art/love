@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For my love</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;0,900;1,600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="hearts-bg" id="heartsBg" aria-hidden="true"></div>
+
+    <header class="header">
+        <h1 class="title">For my love</h1>
+        <p class="subtitle">Now that you're gone. I'm left all alone</p>
+    </header>
+
+    <!-- ГЛАВНЫЙ ТАЙМЕР (без подписи) -->
+    <section class="main-timer" id="mainTimer">
+        <div class="main-timer-clock" id="mainTimerClock">
+            <div class="time-block"><span class="time-num" id="tDays">00</span><span class="time-cap">дней</span></div>
+            <div class="time-sep">:</div>
+            <div class="time-block"><span class="time-num" id="tHours">00</span><span class="time-cap">часов</span></div>
+            <div class="time-sep">:</div>
+            <div class="time-block"><span class="time-num" id="tMinutes">00</span><span class="time-cap">минут</span></div>
+            <div class="time-sep">:</div>
+            <div class="time-block"><span class="time-num" id="tSeconds">00</span><span class="time-cap">секунд</span></div>
+        </div>
+    </section>
+
+    <main class="calendar" id="calendar">
+        <!-- Карточки генерируются из gifts.js в script.js -->
+    </main>
+
+    <!-- Универсальное модальное окно -->
+    <div class="modal-overlay" id="giftModal">
+        <div class="modal-content">
+            <button class="modal-close" data-close="giftModal">✕</button>
+
+            <div class="modal-body">
+                <div class="modal-heart" id="modalHeart"></div>
+                <h2 class="modal-title" id="modalTitle"></h2>
+
+                <div class="modal-media" id="modalMedia" hidden>
+                    <img class="gift-image" id="modalImage" src="" alt="">
+                </div>
+
+                <p class="modal-text" id="modalText" hidden></p>
+
+                <a class="modal-link-btn" id="modalLink" href="#" target="_blank" rel="noopener" hidden></a>
+
+                <p class="modal-signature">С любовью</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="gifts.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

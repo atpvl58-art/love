@@ -1,0 +1,471 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Nunito', 'Segoe UI', Tahoma, sans-serif;
+    min-height: 100vh;
+    background: linear-gradient(160deg, #ffe0ec 0%, #ffc2d9 40%, #ff9ec4 75%, #ff7eb3 100%);
+    color: #5a1a3a;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    overflow-x: hidden;
+    position: relative;
+    padding-bottom: 80px;
+}
+
+/* ---------- Фоновые сердечки ---------- */
+.hearts-bg {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+}
+.bg-heart {
+    position: absolute;
+    top: -10%;
+    opacity: 0.4;
+    animation: floatUp linear infinite;
+}
+.bg-heart svg { width: 100%; height: 100%; display: block; }
+@keyframes floatUp {
+    0%   { transform: translateY(0) rotate(-10deg) scale(1); opacity: 0.4; }
+    50%  { transform: translateY(50vh) rotate(10deg) scale(1.1); opacity: 0.6; }
+    100% { transform: translateY(115vh) rotate(-8deg) scale(0.9); opacity: 0; }
+}
+
+/* ---------- Шапка ---------- */
+.header {
+    text-align: center;
+    margin: 50px 20px 24px;
+    z-index: 1;
+}
+.title {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: clamp(2.4rem, 6vw, 3.6rem);
+    font-weight: 900;
+    font-style: italic;
+    color: #c2185b;
+    margin-bottom: 10px;
+    line-height: 1.05;
+    text-shadow: 0 2px 0 #fff, 0 6px 24px rgba(194, 24, 91, 0.35);
+    display: inline-block;
+}
+.title::after {
+    content: " ♥";
+    font-style: normal;
+    color: #ff4f8b;
+    font-size: 0.7em;
+    vertical-align: middle;
+}
+.subtitle {
+    font-size: 1.05rem;
+    color: #8a3d63;
+    font-style: italic;
+}
+
+/* ---------- Главный таймер (без лейбла) ---------- */
+.main-timer {
+    position: relative;
+    z-index: 1;
+    margin: 0 20px 40px;
+    padding: 22px 30px;
+    background: rgba(255, 255, 255, 0.75);
+    backdrop-filter: blur(10px);
+    border: 2px solid #ffb3d1;
+    border-radius: 24px;
+    box-shadow: 0 14px 40px rgba(255, 79, 139, 0.25);
+    text-align: center;
+    max-width: 600px;
+    width: calc(100% - 40px);
+}
+.main-timer-clock {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 6px;
+}
+.time-block {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 64px;
+}
+.time-num {
+    font-size: 2.4rem;
+    font-weight: 800;
+    line-height: 1;
+    color: #e91e63;
+    font-variant-numeric: tabular-nums;
+    text-shadow: 0 2px 0 #fff, 0 4px 14px rgba(233, 30, 99, 0.3);
+}
+.time-cap {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #b56088;
+    margin-top: 6px;
+    font-weight: 600;
+}
+.time-sep {
+    font-size: 2rem;
+    font-weight: 800;
+    color: #ff4f8b;
+    line-height: 1;
+    padding-top: 2px;
+    opacity: 0.7;
+}
+
+/* ---------- Календарь: вертикально, одно сердце под другим ---------- */
+.calendar {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 36px;
+    padding: 0 20px;
+    z-index: 1;
+    width: 100%;
+}
+
+.day-card {
+    perspective: 1400px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    max-width: 280px;
+}
+.card-inner {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 200 / 180;
+    transform-style: preserve-3d;
+    transition: transform 0.9s cubic-bezier(0.4, 0.2, 0.2, 1);
+}
+.day-card.opened .card-inner { transform: rotateY(180deg); }
+
+.card-face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.card-back { transform: rotateY(180deg); }
+
+/* ---------- Сердце ---------- */
+.heart-shape {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    filter: drop-shadow(0 14px 32px rgba(255, 79, 139, 0.35));
+    transition: filter 0.3s ease;
+}
+.day-card:not(.opened):not(.locked):hover .heart-shape {
+    filter: drop-shadow(0 18px 40px rgba(255, 79, 139, 0.55));
+}
+.heart-shape .heart-bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+}
+.heart-shape .heart-bg svg { width: 100%; height: 100%; display: block; }
+.heart-path { stroke: #ffb3d1; stroke-width: 3; }
+.card-back .heart-path { stroke: #ffc2d9; }
+
+.heart-shape .heart-content {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 4px 30px 40px;
+    pointer-events: none;
+}
+.heart-shape .heart-content > * { pointer-events: auto; }
+
+/* Лицо */
+.card-front .day-number {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 3.6rem;
+    font-weight: 700;
+    line-height: 1;
+    color: #ff4f8b;
+    text-shadow: 0 2px 0 #fff, 0 6px 22px rgba(255, 79, 139, 0.4);
+}
+.card-front .day-label {
+    font-size: 0.85rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: #b56088;
+    margin: 4px 0 12px;
+}
+
+/* Розовый замок (SVG) */
+.lock-icon {
+    width: 26px;
+    height: 26px;
+    color: #ff4f8b;
+    animation: heartbeat 1.8s ease-in-out infinite;
+    filter: drop-shadow(0 2px 6px rgba(255, 79, 139, 0.45));
+}
+.lock-icon svg { width: 100%; height: 100%; display: block; }
+
+@keyframes heartbeat {
+    0%, 100% { transform: scale(1); }
+    15%      { transform: scale(1.2); }
+    30%      { transform: scale(1); }
+    45%      { transform: scale(1.15); }
+}
+
+/* Оборот */
+.card-back .heart-content { padding: 0 26px 36px; }
+
+.gift-icon {
+    width: 40px;
+    height: 40px;
+    margin-bottom: 6px;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.15));
+}
+.gift-icon svg { width: 100%; height: 100%; display: block; }
+
+.card-back .gift-title {
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: #fff;
+    margin-bottom: 4px;
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+}
+.card-back .gift-desc {
+    font-size: 0.8rem;
+    color: rgba(255, 255, 255, 0.95);
+    margin-bottom: 14px;
+    max-width: 160px;
+    line-height: 1.35;
+}
+
+.gift-btn {
+    display: inline-block;
+    padding: 9px 22px;
+    border: none;
+    border-radius: 50px;
+    background: #fff;
+    color: #e91e63;
+    font-weight: 700;
+    font-size: 0.85rem;
+    text-decoration: none;
+    cursor: pointer;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+    font-family: inherit;
+}
+.gift-btn:hover {
+    transform: translateY(-3px) scale(1.05);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
+}
+.gift-btn:active { transform: translateY(0) scale(0.97); }
+
+/* Заблокировано */
+.day-card.locked { cursor: not-allowed; }
+.day-card.locked .card-inner {
+    filter: grayscale(0.35) brightness(0.94) opacity(0.8);
+}
+.day-card.locked .lock-icon { animation: none; }
+
+/* ---------- Модальное окно ---------- */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(90, 26, 58, 0.55);
+    backdrop-filter: blur(6px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.35s ease;
+    z-index: 100;
+}
+.modal-overlay.active {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.modal-content {
+    position: relative;
+    max-width: 520px;
+    width: 100%;
+    max-height: 85vh;
+    display: flex;
+    flex-direction: column;
+    background: linear-gradient(160deg, #fff5fa, #ffe4ef);
+    border: 2px solid #ffb3d1;
+    border-radius: 26px;
+    box-shadow: 0 24px 80px rgba(233, 30, 99, 0.35),
+                inset 0 0 40px rgba(255, 179, 209, 0.35);
+    transform: scale(0.9) translateY(20px);
+    transition: transform 0.35s cubic-bezier(0.4, 0.2, 0.2, 1);
+    overflow: hidden;
+}
+.modal-overlay.active .modal-content {
+    transform: scale(1) translateY(0);
+}
+
+.modal-body {
+    padding: 42px 32px 34px;
+    text-align: center;
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+    max-height: 85vh;
+}
+
+.modal-close {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(233, 30, 99, 0.12);
+    color: #e91e63;
+    font-size: 1.1rem;
+    cursor: pointer;
+    transition: background 0.25s ease, transform 0.25s ease;
+    z-index: 2;
+}
+.modal-close:hover {
+    background: rgba(233, 30, 99, 0.25);
+    transform: rotate(90deg);
+}
+
+.modal-heart {
+    font-size: 2.4rem;
+    margin-bottom: 6px;
+    display: flex;
+    justify-content: center;
+}
+.modal-heart svg {
+    width: 44px; height: 44px;
+    color: #ff4f8b;
+    animation: heartbeat 1.6s ease-in-out infinite;
+    filter: drop-shadow(0 4px 10px rgba(255, 79, 139, 0.4));
+}
+
+.modal-title {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-style: italic;
+    font-size: 1.9rem;
+    margin-bottom: 16px;
+    color: #c2185b;
+    font-weight: 700;
+}
+
+.modal-text {
+    font-size: 1.05rem;
+    line-height: 1.8;
+    color: #6b2144;
+    margin-bottom: 20px;
+    white-space: pre-wrap;
+    text-align: left;
+}
+
+.modal-media {
+    margin: 6px 0 10px;
+    border-radius: 16px;
+    overflow: hidden;
+    background: #fff;
+    border: 2px solid #ffb3d1;
+    box-shadow: 0 10px 30px rgba(233, 30, 99, 0.25);
+}
+.gift-image {
+    display: block;
+    width: 100%;
+    max-height: 55vh;
+    object-fit: contain;
+    margin: 0 auto;
+}
+
+.modal-link-btn {
+    display: inline-block;
+    padding: 12px 26px;
+    border-radius: 50px;
+    background: linear-gradient(90deg, #ff4f8b, #e91e63);
+    color: #fff;
+    font-weight: 700;
+    font-size: 0.95rem;
+    text-decoration: none;
+    margin: 6px 0 18px;
+    box-shadow: 0 8px 22px rgba(233, 30, 99, 0.4);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.modal-link-btn:hover {
+    transform: translateY(-3px) scale(1.05);
+    box-shadow: 0 12px 28px rgba(233, 30, 99, 0.55);
+}
+
+.modal-signature {
+    font-size: 1.05rem;
+    color: #e91e63;
+    font-style: italic;
+    font-weight: 600;
+    margin-top: 8px;
+}
+
+/* ---------- Подвал ---------- */
+.footer {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    text-align: center;
+    padding: 14px;
+    background: rgba(255, 228, 239, 0.7);
+    backdrop-filter: blur(10px);
+    color: #b56088;
+    font-size: 0.88rem;
+    font-weight: 600;
+    z-index: 5;
+}
+
+/* ---------- Адаптив ---------- */
+@media (max-width: 640px) {
+    .title { font-size: 2rem; }
+    .subtitle { font-size: 0.95rem; }
+    .header { margin-top: 34px; }
+    .main-timer { padding: 18px 14px; }
+    .time-block { min-width: 48px; }
+    .time-num { font-size: 1.7rem; }
+    .time-cap { font-size: 0.6rem; letter-spacing: 0.5px; }
+    .time-sep { font-size: 1.5rem; }
+    .calendar { gap: 28px; }
+    .day-card { max-width: 230px; }
+    .card-front .day-number { font-size: 3rem; }
+    .card-front .day-label { font-size: 0.7rem; letter-spacing: 2px; }
+    .gift-icon { width: 32px; height: 32px; }
+    .card-back .gift-title { font-size: 1rem; }
+    .card-back .gift-desc { font-size: 0.72rem; max-width: 140px; }
+    .gift-btn { padding: 7px 16px; font-size: 0.78rem; }
+    .modal-body { padding: 36px 20px 24px; }
+    .lock-icon { width: 22px; height: 22px; }
+}
+@media (max-width: 400px) {
+    .day-card { max-width: 200px; }
+    .time-num { font-size: 1.5rem; }
+}
