@@ -35,10 +35,10 @@ const GIFTS = {
     },
 
     30: {
-        type: 'app',
-        title: 'Приложение',
-        desc: 'Установочный файл уже ждёт тебя',
-        href: 'files/app.apk'
+        type: 'image',
+        title: 'wallpaper',
+        desc: 'Вторая часть для тебя, чтобы никогда не забывала',
+        src: 'files/2.png'
     },
 
     31: {
